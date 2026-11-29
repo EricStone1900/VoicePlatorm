@@ -27,6 +27,9 @@ export function openVoiceLibrary({ db, index, media }: {
     find(id: string) {
       return db.prepare('SELECT * FROM cloned_voices WHERE id = ?').get(id) as unknown as Voice | undefined;
     },
+    matchesRecording(assetId: string, audio: Buffer) {
+      return audio.equals(media.get(assetId));
+    },
     list() {
       return db.prepare('SELECT id, name FROM cloned_voices WHERE name IS NOT NULL ORDER BY rowid DESC').all();
     },

@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import { cloneNameSchema, maxReferenceBytes, referenceTextSchema } from '../../../../packages/contracts/synthesis.ts';
-import { audioType, jobIdSchema } from '../../../../packages/contracts/transcription.ts';
+import {
+  cloneNameSchema, clonePreviewExample, clonePreviewSourceSchema, maxReferenceBytes, referenceTextSchema,
+} from '../../../../packages/contracts/synthesis.ts';
+import { referenceUpload } from './reference-upload.ts';
 import type { openVoiceLibrary } from '../modules/voices/adapters/sqlite.ts';
 import type { createSynthesis } from '../modules/synthesis/public.ts';
 
@@ -8,28 +10,30 @@ export function registerVoiceRoutes(app: FastifyInstance, voices: ReturnType<typ
   synthesis: ReturnType<typeof createSynthesis>, start: () => void) {
   app.get('/api/v1/voices', async () => voices.list());
   app.post('/api/v1/voices/preview', { bodyLimit: maxReferenceBytes }, async (request, reply) => {
-    const id = jobIdSchema.safeParse(request.headers['x-request-id']);
-    let name: string;
+    const upload = referenceUpload(request);
+    if (upload.error) return reply.code(400).send({ error: upload.error });
+    const { id, name, mime, audio } = upload;
     let text: string;
     try {
-      name = decodeURIComponent(String(request.headers['x-audio-name'] ?? ''));
       text = decodeURIComponent(String(request.headers['x-reference-text'] ?? ''));
     } catch {
-      return reply.code(400).send({ error: '参考音频信息无效。' });
+      return reply.code(400).send({ error: '参考文字信息无效。' });
     }
-    const mime = audioType(name);
     const reference = referenceTextSchema.safeParse(text);
-    if (!id.success || !reference.success || !mime || name.length > 255 ||
-      !Buffer.isBuffer(request.body) || !request.body.length || request.body.length > maxReferenceBytes ||
-      request.headers['x-voice-authorized'] !== 'yes') {
-      return reply.code(400).send({ error: '请提供有效的参考音频、对应文字，并确认你有权使用录音。' });
+    if (!reference.success) return reply.code(400).send({ error: '请填写参考录音对应的逐字稿。' });
+    const source = clonePreviewSourceSchema.safeParse(request.headers['x-preview-source'] ?? 'example');
+    if (!source.success) return reply.code(400).send({ error: '请选择有效的试听内容。' });
+    const previewText = source.data === 'reference' ? reference.data : clonePreviewExample;
+    const saved = voices.find(id);
+    const previous = synthesis.find(id);
+    if ((previous && (previous.text !== previewText || previous.voiceId !== id || !previous.preview)) ||
+      (saved && (saved.name || saved.referenceText !== reference.data || !voices.matchesRecording(saved.assetId, audio)))) {
+      return reply.code(409).send({ error: '该试听已关联另一版录音或文字，请重新生成。' });
     }
-    const saved = voices.find(id.data);
-    if (!saved) voices.create(id.data, name, mime, request.body, reference.data);
-    else if (saved.name || saved.referenceText !== reference.data) return reply.code(409).send();
+    if (!saved) voices.create(id, name, mime, audio, reference.data);
     const job = synthesis.submit({
-      id: id.data, voiceId: id.data, transcriptId: null, preview: true,
-      text: '你好，这是语音工作台生成的音色试听。',
+      id, voiceId: id, transcriptId: null, preview: true,
+      text: previewText,
     });
     start();
     return reply.code(202).send(job);

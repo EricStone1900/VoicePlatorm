@@ -26,3 +26,5 @@ export const namedVoiceSchema = z.object({ id: z.uuid(), name: z.string().min(1)
 export const cloneNameSchema = z.string().trim().min(1).max(60);
 export const referenceTextSchema = z.string().trim().min(1).max(1000);
 export const maxReferenceBytes = 8 * 1024 * 1024;
+export const clonePreviewSourceSchema = z.enum(['reference', 'example']);
+export const clonePreviewExample = '你好，这是语音工作台生成的音色试听。';
