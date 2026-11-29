@@ -1,0 +1,6 @@
+{
+  "Qwen3-ASR-0.6B-8bit": "89e96d92ba34aca20b3e29fb10cc284097d1219f",
+  "Qwen3-ASR-1.7B-8bit": "a8379a2e2f9e313c9292cdf1af4055ab56d50d55",
+  "Qwen3-TTS-12Hz-1.7B-Base-8bit": "e7dd0585652209fa0d7783659aad4e8a324de11c",
+  "Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit": "41d3337e8b7f2843a75841595fc14e4b9a7a4b96"
+}

@@ -1,0 +1,29 @@
+{
+  "name": "local-voice-workbench",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build:api": "tsc -p apps/api",
+    "build:web": "tsc -p apps/web && vite build apps/web",
+    "dev:web": "vite apps/web",
+    "start": "node apps/api/dist/apps/api/src/bootstrap/main.js",
+    "check:imports": "node scripts/check-imports.mjs",
+    "test": "node --test apps/api/test/*.test.mjs"
+  },
+  "dependencies": {
+    "fastify": "5.12.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "25.5.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  }
+}

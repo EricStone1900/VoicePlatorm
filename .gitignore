@@ -1,0 +1,51 @@
+# Python
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Local models, recordings, generated media and test reports
+.phase1/
+.phase1-*/
+models/
+checkpoints/
+outputs/
+recordings/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.aiff
+*.aac
+
+# Runtime state
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.log
+*.pid
+.DS_Store
+
+# Local secrets and editor configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.idea/
+.vscode/
+
+# Local package and verification caches
+.npm-cache/
