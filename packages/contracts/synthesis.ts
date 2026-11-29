@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const voiceSchema = z.enum(['vivian', 'ryan']);
+export const voiceSchema = z.union([z.enum(['vivian', 'ryan']), z.uuid()]);
 export const presetVoices = [
   { id: 'vivian', name: 'Vivian' },
   { id: 'ryan', name: 'Ryan' },
@@ -21,3 +21,8 @@ export const synthesisJobSchema = synthesisRequestSchema.extend({
 export type SynthesisRequest = z.infer<typeof synthesisRequestSchema>;
 export type SynthesisJob = z.infer<typeof synthesisJobSchema>;
 export type VoiceId = z.infer<typeof voiceSchema>;
+
+export const namedVoiceSchema = z.object({ id: z.uuid(), name: z.string().min(1) });
+export const cloneNameSchema = z.string().trim().min(1).max(60);
+export const referenceTextSchema = z.string().trim().min(1).max(1000);
+export const maxReferenceBytes = 8 * 1024 * 1024;

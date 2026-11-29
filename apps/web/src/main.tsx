@@ -19,8 +19,16 @@ function Workbench() {
     return () => controller.abort();
   }, []);
   return <main>
-    <header><h1>本地语音工作台</h1></header>
-    <p role="status">{status}</p>
+    <header className="workbench-header">
+      <div>
+        <h1>本地语音工作台</h1>
+        <p className="service-status" role="status">{status}</p>
+      </div>
+      <nav aria-label="工作台">
+        <a href="#transcription-title">转写</a>
+        <a href="#synthesis-title">配音</a>
+      </nav>
+    </header>
     <Transcription />
   </main>;
 }

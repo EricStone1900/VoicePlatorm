@@ -20,6 +20,7 @@ export const jobSchema = z.object({
   state: z.enum(['waiting', 'running', 'completed', 'failed']),
   text: z.string().nullable(),
   error: z.string().nullable(),
+  originalRemoved: z.boolean().optional(),
 });
 export type TranscriptionJob = z.infer<typeof jobSchema>;
 

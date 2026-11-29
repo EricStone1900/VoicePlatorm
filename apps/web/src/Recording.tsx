@@ -31,7 +31,7 @@ async function toWave(chunks: Blob[]) {
   return new File([buffer], '录音-' + new Date().toISOString().replaceAll(':', '-') + '.wav', { type: 'audio/wav' });
 }
 
-export function Recording({ onSelect, disabled }: { onSelect(file: File): void; disabled: boolean }) {
+export function Recording({ onSelect, disabled, onBusy }: { onSelect(file: File): void; disabled: boolean; onBusy(busy: boolean): void }) {
   const [state, setState] = useState<'idle' | 'permission' | 'recording' | 'processing'>('idle');
   const [recording, setRecording] = useState<File>();
   const [preview, setPreview] = useState('');
@@ -46,6 +46,8 @@ export function Recording({ onSelect, disabled }: { onSelect(file: File): void; 
     stream.current?.getTracks().forEach(track => track.stop());
     stream.current = null;
   }
+
+  useEffect(() => { onBusy(state !== 'idle'); }, [state, onBusy]);
 
   useEffect(() => {
     mounted.current = true;
@@ -121,8 +123,8 @@ export function Recording({ onSelect, disabled }: { onSelect(file: File): void; 
   return <div className="recording">
     <h3>麦克风录音</h3>
     {state === 'recording'
-      ? <button type="button" onClick={stop}>停止录音</button>
-      : <button type="button" disabled={disabled || state !== 'idle'} onClick={() => void start()}>
+      ? <button className="record-control" data-recording="true" type="button" onClick={stop}>停止录音</button>
+      : <button className="record-control" type="button" disabled={disabled || state !== 'idle'} onClick={() => void start()}>
         {recording ? '重新录音' : '开始录音'}
       </button>}
     <p role="status">{message || {

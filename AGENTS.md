@@ -3,7 +3,7 @@
 ## 项目结构
 
 - `phase1/` 包含基于 Python 3.12 的语音验证工具和浏览器页面。`models.py` 准备模型权重，`probe.py` 验证本地推理，`server.py` 通过回环地址提供 `index.html`。`browser_probe.py` 和 `check_audio.py` 提供补充验证，实测数据见 `phase1/results.md`。
-- `openspec/specs/` 存放项目主规格。`openspec/changes/local-voice-workbench/` 存放当前变更的提案、设计、功能规格和实现任务清单。
+- `openspec/specs/` 存放项目主规格。V2 的提案、设计、增量规格和验收记录归档于 `openspec/changes/archive/2026-11-29-local-voice-workbench-v2/`。V1 验收记录归档于 `openspec/changes/archive/2026-11-29-local-voice-workbench-v1/`。
 - 模型权重、音频样本和生成的报告放在 Git 已忽略的 `.phase1/` 目录。验证时使用已获授权的录音。
 
 ## 本地开发
@@ -53,3 +53,9 @@ V1 离线软件验收使用下列命令。测试对 API 和推理进程只放行
 ```sh
 node scripts/check-transcription-browser.mjs --acceptance
 ```
+
+## V2 工作台
+
+实时转写默认使用 `.phase1/models/Qwen3-ASR-0.6B-8bit`。克隆配音默认使用 `.phase1/models/Qwen3-TTS-12Hz-1.7B-Base-8bit`。可通过 `WORKBENCH_LIVE_ASR_MODEL` 和 `WORKBENCH_CLONE_MODEL` 指定替代模型目录。
+
+自测脚本的 `--live --tail` 验证实时停录和重启回放，`--live --short-phrases --priority` 验证调度，`--clone --remove` 验证克隆与原声移除。加 `--v2-acceptance` 时，从 `WORKBENCH_V1_SAMPLE` 指定的 V1 数据目录复制升级样本，对 API 和推理进程仅放行回环网络，并核对旧作品。未指定目录时读取 V1 归档任务记录中的本机样本路径。

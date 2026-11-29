@@ -1,10 +1,9 @@
 import { voiceName } from '../../voices/public.ts';
 
-type VoiceId = 'vivian' | 'ryan';
 export interface Request {
   id: string;
   text: string;
-  voiceId: VoiceId;
+  voiceId: string;
   transcriptId: string | null;
   preview: boolean;
 }
@@ -28,7 +27,8 @@ export class SynthesisRejected extends Error {}
 
 export function createSynthesis(
   repository: SynthesisRepository,
-  synthesize: (text: string, voice: string) => Promise<Uint8Array>,
+  synthesize: (text: string, voice: string, voiceId: string) => Promise<Uint8Array>,
+  resolveVoice: (id: string, preview: boolean) => string | undefined = voiceName,
 ) {
   return {
     ...repository,
@@ -41,7 +41,9 @@ export function createSynthesis(
         }
         return previous;
       }
-      const job: SynthesisJob = { ...request, voiceName: voiceName(request.voiceId), state: 'waiting', error: null };
+      const name = resolveVoice(request.voiceId, request.preview);
+      if (!name) throw new SynthesisRejected('找不到所选音色。');
+      const job: SynthesisJob = { ...request, voiceName: name, state: 'waiting', error: null };
       repository.put(job);
       return job;
     },
@@ -55,7 +57,7 @@ export function createSynthesis(
     async run(job: SynthesisJob) {
       repository.put({ ...job, state: 'running' });
       try {
-        const audio = await synthesize(job.text, job.voiceName);
+        const audio = await synthesize(job.text, job.voiceName, job.voiceId);
         repository.complete({ ...job, state: 'completed' }, audio);
       } catch (error) {
         repository.put({ ...job, state: 'failed', error: error instanceof SynthesisRejected

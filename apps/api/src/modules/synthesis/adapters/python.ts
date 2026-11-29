@@ -13,13 +13,13 @@ const response = z.discriminatedUnion('ok', [
 ]);
 
 export function pythonSynthesis(python: string, worker: string, model: string) {
-  return async (text: string, voice: string) => {
+  return async (text: string, voice: string, reference?: { path: string; text: string }) => {
     const directory = await mkdtemp(join(tmpdir(), 'workbench-tts-'));
     try {
       const output = join(directory, 'voice.wav');
       const pending = run(python, [worker, 'synthesize', model, output], { timeout: 300_000 });
       pending.child.stdin?.on('error', () => {});
-      pending.child.stdin?.end(JSON.stringify({ text, voice }));
+      pending.child.stdin?.end(JSON.stringify({ text, voice, reference }));
       const result = response.parse(JSON.parse((await pending).stdout));
       if (!result.ok) throw new SynthesisRejected(result.error);
       return await readFile(output);

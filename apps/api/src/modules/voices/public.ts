@@ -1,3 +1,4 @@
-export function voiceName(id: 'vivian' | 'ryan') {
-  return id === 'vivian' ? 'Vivian' : 'Ryan';
+export function voiceName(id: string) {
+  if (id === 'vivian') return 'Vivian';
+  if (id === 'ryan') return 'Ryan';
 }

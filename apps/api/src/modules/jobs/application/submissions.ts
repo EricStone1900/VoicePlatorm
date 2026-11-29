@@ -7,6 +7,7 @@ export interface Job {
   state: JobState;
   text: string | null;
   error: string | null;
+  originalRemoved?: boolean;
 }
 
 export interface Upload {
@@ -20,6 +21,7 @@ export interface JobSubmissions {
   submit(upload: Upload): Job;
   find(id: string): Job | undefined;
   list(): Job[];
+  removeOriginal(id: string): Job | undefined;
   retry(id: string): Job | undefined;
   claim(id: string): boolean;
   complete(id: string, text: string): void;

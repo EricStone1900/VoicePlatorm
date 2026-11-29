@@ -59,9 +59,14 @@ export function registerTranscriptionRoutes(
     if (result === 'conflict') return reply.code(409).send({ error: '文稿已在另一页面更新，请先核对保存版。' });
     return reply.send(jobs.find(request.params.id));
   });
+  app.delete<{ Params: { id: string } }>('/api/v1/transcriptions/:id/audio', async (request, reply) => {
+    if (request.headers['x-workbench-action'] !== 'remove-original') return reply.code(400).send();
+    const job = jobs.removeOriginal(request.params.id);
+    return job ?? reply.code(404).send({ error: '找不到可移除原声的记录。' });
+  });
   app.get<{ Params: { id: string } }>('/api/v1/transcriptions/:id/audio', async (request, reply) => {
     const job = jobs.find(request.params.id);
-    const asset = job?.state === 'completed' && readAudio(job.assetId);
+    const asset = job?.state === 'completed' && !job.originalRemoved && readAudio(job.assetId);
     if (!asset) return reply.code(404).send({ error: '找不到原声。' });
     return reply.type(asset.mime).header('X-Content-Type-Options', 'nosniff').send(Buffer.from(asset.content));
   });

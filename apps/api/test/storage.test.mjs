@@ -55,3 +55,36 @@ test('duplicate requests reuse their job and startup cleans interrupted writes',
   }
   assert.deepEqual(readAsset(restarted.index, restarted.media, job.assetId).content, upload.content);
 });
+
+test('restart reclaims a marked original and preserves independent media and transcript', async () => {
+  const { openJobs } = await import('../dist/apps/api/src/modules/jobs/adapters/sqlite-jobs.js');
+  const root = mkdtempSync(join(tmpdir(), 'voice-remove-'));
+  try {
+    const source = join(root, 'external.wav');
+    const content = Buffer.from('external original');
+    writeFileSync(source, content);
+    const dataPath = join(root, 'data');
+    const first = openLocalStorage(dataPath);
+    const jobs = openJobs(first);
+    const job = jobs.saveLive({ id: 'record', name: 'original.wav', mime: 'audio/wav', content }, '保留文稿');
+    saveAsset(first.index, first.media, { id: 'independent-reference', name: 'reference.wav', mime: 'audio/wav' }, content);
+    first.db.prepare('INSERT INTO removed_originals (jobId) VALUES (?)').run(job.id);
+    assert.deepEqual(first.media.get(job.assetId), content);
+    first.close();
+
+    const second = openLocalStorage(dataPath);
+    try {
+      const reopened = openJobs(second);
+      reopened.recover();
+      assert.throws(() => second.media.get(job.assetId), { code: 'ENOENT' });
+      assert.equal(reopened.find(job.id).text, '保留文稿');
+      assert.equal(reopened.removeOriginal(job.id).originalRemoved, true);
+      assert.deepEqual(readFileSync(source), content);
+      assert.deepEqual(second.media.get('independent-reference'), content);
+    } finally {
+      second.close();
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

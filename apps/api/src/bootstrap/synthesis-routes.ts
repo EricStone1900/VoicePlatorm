@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { synthesisRequestSchema } from '../../../../packages/contracts/synthesis.ts';
-import { SynthesisConflict, type createSynthesis, type SynthesisJob } from '../modules/synthesis/public.ts';
+import { SynthesisConflict, SynthesisRejected, type createSynthesis, type SynthesisJob } from '../modules/synthesis/public.ts';
 
 type Synthesis = ReturnType<typeof createSynthesis>;
 type Params = { Params: { id: string } };
@@ -21,6 +21,7 @@ export function registerSynthesisRoutes(
       return reply.code(202).send(job);
     } catch (error) {
       if (error instanceof SynthesisConflict) return reply.code(409).send({ error: '请求已绑定到其他配音。' });
+      if (error instanceof SynthesisRejected) return reply.code(400).send({ error: error.message });
       throw error;
     }
   });

@@ -1,6 +1,6 @@
 # 本地语音工作台架构
 
-**已批准 · 2026-11-29**。V1 和 V2 均部署在 M1 Max、32 GB 的 Mac Studio 上。用户在本机浏览器完成文件与实时转写、文稿校对、预设音色配音、音色克隆和历史回听。本文定义正式应用的目标架构。第一阶段已验证模型、离线推理和回环访问，工程与业务功能的交付进度见[实施任务](../openspec/changes/local-voice-workbench/tasks.md)。
+**已批准 · 2026-11-29**。V1 和 V2 均部署在 M1 Max、32 GB 的 Mac Studio 上。用户在本机浏览器完成文件与实时转写、文稿校对、预设音色配音、音色克隆和历史回听。本文定义正式应用的目标架构。第一阶段已验证模型、离线推理和回环访问，工程与业务功能的交付进度见[V1 验收记录](../openspec/changes/archive/2026-11-29-local-voice-workbench-v1/tasks.md)和 [V2 验收记录](../openspec/changes/archive/2026-11-29-local-voice-workbench-v2/tasks.md)。
 
 ## 版本交付范围
 

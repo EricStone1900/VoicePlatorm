@@ -1,8 +1,8 @@
-# 技术方案
+# V2 技术方案
 
 ## Context
 
-仓库已初始化 OpenSpec，应用从零建设。目标是单台 M1 Max、32 GB 统一内存，浏览器采音与 Mac 推理的职责从第一版就分开。
+V2 建立在已经验收的 [V1 工作台](../2026-11-29-local-voice-workbench-v1/tasks.md) 上。目标是单台 M1 Max、32 GB 统一内存，浏览器采音与 Mac 推理的职责从第一版就分开。
 
 ## Goals / Non-Goals
 
@@ -10,9 +10,9 @@ V1 交付录后转写、预设配音和历史回听。V2 增加实时会话、�
 
 ## Decisions
 
-1. **前后端分离与依赖方向。** React + TypeScript + Vite 与 Node.js + TypeScript + Fastify 分别构建。本机开发代理和发行入口在 V1 转发 HTTP，V2 增加 WebSocket。API 按 transcription、synthesis、voices、works、jobs 划分业务模块，领域与应用层依赖向内，适配器在 bootstrap 装配。Python 为私有推理进程。目录、模块契约、事务、自动导入检查及服务器迁移路径见[完整项目架构](../../../doc/architecture.md)。
+1. **前后端分离与依赖方向。** React + TypeScript + Vite 与 Node.js + TypeScript + Fastify 分别构建。本机开发代理和发行入口在 V1 转发 HTTP，V2 增加 WebSocket。API 按 transcription、synthesis、voices、works、jobs 划分业务模块，领域与应用层依赖向内，适配器在 bootstrap 装配。Python 为私有推理进程。目录、模块契约、事务、自动导入检查及服务器迁移路径见[完整项目架构](../../../../doc/architecture.md)。
 2. **文件与实时共享文稿，采用不同的识别策略。** 文件模式保留导入或采集的原声，以解码副本分段推理。实时模式边收边存原声，默认每 2 秒识别一次当前临时段的已收音频，在停顿或达到段长上限时定稿，停止后处理尾段。以会话号、音频块序号和段号区分重复数据与临时段修订。
-3. **分版本模型配置。** 统一使用 MLX Audio，从本地路径加载权重。V1 录完再转默认用 Qwen3-ASR 1.7B 8-bit，V2 实时转写默认用 Qwen3-ASR 0.6B 8-bit。预设配音用 Qwen3-TTS 12Hz 1.7B CustomVoice 8-bit，首版提供 Vivian 和 Ryan。V2 声音克隆用 Qwen3-TTS 12Hz 1.7B Base 8-bit，输入参考音频和可校正的参考文本。两类音色通过统一标识供界面选择。以第一阶段的[权重版本](../../../phase1/revisions.json)为准，选型依据见[真机实测报告](../../../phase1/results.md)。
+3. **分版本模型配置。** 统一使用 MLX Audio，从本地路径加载权重。V1 录完再转默认用 Qwen3-ASR 1.7B 8-bit，V2 实时转写默认用 Qwen3-ASR 0.6B 8-bit。预设配音用 Qwen3-TTS 12Hz 1.7B CustomVoice 8-bit，首版提供 Vivian 和 Ryan。V2 声音克隆用 Qwen3-TTS 12Hz 1.7B Base 8-bit，输入参考音频和可校正的参考文本。两类音色通过统一标识供界面选择。以第一阶段的[权重版本](../../../../phase1/revisions.json)为准，选型依据见[真机实测报告](../../../../phase1/results.md)。
 4. **SQLite 索引与文件存储。** 数据放在独立的用户应用数据目录。SQLite 管理转写记录、编辑稿、音色和配音版本；音频按独立资源 ID 保存。配音完成时记录文本、音色 ID 和当时显示名。克隆音色保存推理所需的独立参考材料或可复用表示，避免删除某条转写原声后导致音色失效。与浏览器本地缓存相比，服务端存储可以在浏览器会话间复用。
 5. **可恢复写入。** 音频先写临时文件，完成后原子移入正式目录，再提交关联记录。每个生成请求有独立标识，重试同一请求只登记一次，主动再次生成则创建新版本。启动时核对未完成任务和孤立文件。删除原声时先记录待删除状态，完成文件回收后更新记录；中断后可重试，且仅处理应用管理的副本。
 6. **界面与后台状态一致。** 提供转写、配音、音色和历史入口；两种转写模式复用编辑器。实时临时字、定稿字和最终可编辑文稿可辨识。保存、录音权限、模型准备和推理失败均有可执行的下一步。

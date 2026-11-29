@@ -58,3 +58,31 @@ test('only one job runs at once and a failed job can reuse its audio and ID', as
   assert.deepEqual(order, [first.assetId, second.assetId, second.assetId]);
   assert.deepEqual(errors, []);
 });
+
+test('live reservation waits for an in-flight job and blocks subsequent jobs until released', async () => {
+  const first = Promise.withResolvers();
+  const executed = [];
+  const pending = ['first', 'second'];
+  const errors = [];
+  const queue = createSerialQueue(
+    () => pending.shift(),
+    async job => {
+      executed.push(job);
+      if (job === 'first') await first.promise;
+    },
+    error => errors.push(error),
+  );
+  queue.start();
+  await new Promise(resolve => setImmediate(resolve));
+  const live = queue.reserve();
+  first.resolve();
+  await live.ready;
+  queue.start();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(executed, ['first']);
+  await live.release();
+  await new Promise(resolve => setImmediate(resolve));
+  await queue.close();
+  assert.deepEqual(executed, ['first', 'second']);
+  assert.deepEqual(errors, []);
+});
